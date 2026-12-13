@@ -74,7 +74,6 @@ export default function Editor({ roomId }) {
       if (awarenessRef.current) applyAwarenessUpdate(awarenessRef.current, new Uint8Array(updatePayload), 'remote');
     };
 
-    // NEW: Listen for language changes from the other person
     const handleLanguageChange = (newLanguage) => {
       setLanguage(newLanguage);
     };
@@ -82,13 +81,13 @@ export default function Editor({ roomId }) {
     socket.on('sync-update', handleIncomingUpdate);
     socket.on('sync-initial-state', handleInitialSync);
     socket.on('awareness-update', handleAwarenessUpdate);
-    socket.on('language-change', handleLanguageChange); // Register listener
+    socket.on('language-change', handleLanguageChange);
 
     return () => {
       socket.off('sync-update', handleIncomingUpdate);
       socket.off('sync-initial-state', handleInitialSync);
       socket.off('awareness-update', handleAwarenessUpdate);
-      socket.off('language-change', handleLanguageChange); // Cleanup
+      socket.off('language-change', handleLanguageChange);
       if (bindingRef.current) bindingRef.current.destroy();
       if (ydocRef.current) ydocRef.current.destroy();
       if (awarenessRef.current) awarenessRef.current.destroy();
@@ -103,13 +102,15 @@ export default function Editor({ roomId }) {
     setOutput("Executing in Cloud Sandbox...");
 
     try {
-      const response = await fetch('http://localhost:5000/execute', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("https://collaborativecode-58h1.onrender.com/execute", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({
-          source_code: currentCode,
-          language: language,
-          version: LANGUAGE_VERSIONS[language]
+          source_code: currentCode, // Fixed variable reference
+          language: language,       
+          version: "*"
         })
       });
 
@@ -131,7 +132,6 @@ export default function Editor({ roomId }) {
     }
   };
 
-  // NEW: When YOU change the dropdown, update your screen and tell the server
   const handleLanguageSelect = (e) => {
     const newLang = e.target.value;
     setLanguage(newLang);
@@ -143,7 +143,7 @@ export default function Editor({ roomId }) {
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '10px', gap: '10px' }}>
         <select 
           value={language} 
-          onChange={handleLanguageSelect} // Fire our new function
+          onChange={handleLanguageSelect}
           style={{ padding: '8px', borderRadius: '4px', backgroundColor: '#333', color: 'white', border: '1px solid #555' }}
         >
           <option value="javascript">JavaScript</option>

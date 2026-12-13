@@ -30,13 +30,15 @@ app.post('/execute', async (req, res) => {
   const { source_code, language, version } = req.body; 
 
   try {
-    // CRITICAL: The backend must ask the external Piston API to compile the code.
-    const response = await fetch('https://emkc.org/api/v2/piston/execute', {
+    const response = await fetch('https://cussed-outage-unmoved.ngrok-free.dev/api/v2/execute', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'ngrok-skip-browser-warning': 'true'
+      },
       body: JSON.stringify({
         language: language, 
-        version: "*",
+        version: version || "*",
         files: [
           { content: source_code }
         ]
@@ -58,7 +60,7 @@ app.post('/execute', async (req, res) => {
 
   } catch (error) {
     console.error("Execution error:", error);
-    res.status(500).json({ error: "Failed to connect to the cloud execution engine" });
+    res.status(500).json({ error: "Failed to connect to the execution engine" });
   }
 });
 
